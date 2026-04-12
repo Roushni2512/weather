@@ -56,6 +56,9 @@ class Weather extends React.Component {
     sunrise: undefined,
     sunset: undefined,
     errorMsg: undefined,
+    visibility: undefined,
+    windSpeed: undefined,
+    main: undefined,
   };
 
   componentDidMount() {
@@ -102,23 +105,37 @@ class Weather extends React.Component {
     });
   };
   getWeather = async (lat, lon) => {
-    const api_call = await fetch(
-      `${apiKeys.base}weather?lat=${lat}&lon=${lon}&units=metric&APPID=${apiKeys.key}`
-    );
-    const data = await api_call.json();
-    this.setState({
-      lat: lat,
-      lon: lon,
-      city: data.name,
-      temperatureC: Math.round(data.main.temp),
-      temperatureF: Math.round(data.main.temp * 1.8 + 32),
-      humidity: data.main.humidity,
-      main: data.weather[0].main,
-      country: data.sys.country,
-      // sunrise: this.getTimeFromUnixTimeStamp(data.sys.sunrise),
+    try {
+      const api_call = await fetch(
+        `${apiKeys.base}weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKeys.key}`
+      );
+      const data = await api_call.json();
+      
+      if (!data.main || !data.weather) {
+        console.error("Invalid API response:", data);
+        this.setState({ errorMessage: data.message || "Invalid API response" });
+        return;
+      }
+      
+      this.setState({
+        lat: lat,
+        lon: lon,
+        city: data.name,
+        temperatureC: Math.round(data.main.temp),
+        temperatureF: Math.round(data.main.temp * 1.8 + 32),
+        humidity: data.main.humidity,
+        main: data.weather[0].main,
+        country: data.sys.country,
+        visibility: Math.round(data.visibility / 1000),
+        windSpeed: Math.round(data.wind.speed),
+        // sunrise: this.getTimeFromUnixTimeStamp(data.sys.sunrise),
 
-      // sunset: this.getTimeFromUnixTimeStamp(data.sys.sunset),
-    });
+        // sunset: this.getTimeFromUnixTimeStamp(data.sys.sunset),
+      });
+    } catch (error) {
+      console.error("Weather API error:", error);
+      this.setState({ errorMessage: error.message });
+    }
     switch (this.state.main) {
       case "Haze":
         this.setState({ icon: "CLEAR_DAY" });
@@ -188,7 +205,16 @@ class Weather extends React.Component {
               </div>
             </div>
           </div>
-          <Forcast icon={this.state.icon} weather={this.state.main} />
+          <Forcast 
+            icon={this.state.icon} 
+            weather={this.state.main}
+            city={this.state.city}
+            country={this.state.country}
+            temperature={this.state.temperatureC}
+            humidity={this.state.humidity}
+            visibility={this.state.visibility}
+            windSpeed={this.state.windSpeed}
+          />
         </React.Fragment>
       );
     } else {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Component } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import apiKeys from "./apiKeys";
 import ReactAnimatedWeather from "react-animated-weather";
@@ -6,32 +6,27 @@ import ReactAnimatedWeather from "react-animated-weather";
 function Forcast(props) {
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
-  const [weather, setWeather] = useState({});
+  const [searchWeather, setSearchWeather] = useState({});
 
   const search = (city) => {
-    axios
-      .get(
-        `${apiKeys.base}weather?q=${
-          city != "[object Object]" ? city : query
-        }&units=metric&APPID=${apiKeys.key}`
-      )
-      .then((response) => {
-        setWeather(response.data);
-        setQuery("");
-      })
-      .catch(function (error) {
-        console.log(error);
-        setWeather("");
-        setQuery("");
-        setError({ message: "Not Found", query: query });
-      });
+    if (city) {
+      axios
+        .get(
+          `${apiKeys.base}weather?q=${city}&units=metric&appid=${apiKeys.key}`
+        )
+        .then((response) => {
+          setSearchWeather(response.data);
+          setQuery("");
+          setError("");
+        })
+        .catch(function (error) {
+          console.log(error);
+          setSearchWeather({});
+          setQuery("");
+          setError({ message: "Not Found", query: query });
+        });
+    }
   };
-  function checkTime(i) {
-    if (i < 10) {
-      i = "0" + i;
-    } // add zero in front of numbers < 10
-    return i;
-  }
 
   const defaults = {
     color: "white",
@@ -39,9 +34,8 @@ function Forcast(props) {
     animate: true,
   };
 
-  useEffect(() => {
-    search("Delhi");
-  }, []);
+  // Determine which data to display (searched or live location)
+  const displayData = Object.keys(searchWeather).length > 0 ? searchWeather : null;
 
   return (
     <div className="forecast">
@@ -62,55 +56,88 @@ function Forcast(props) {
             placeholder="Search any city"
             onChange={(e) => setQuery(e.target.value)}
             value={query}
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                search(query);
+              }
+            }}
           />
           <div className="img-box">
-            {" "}
             <img
               src="https://images.avishkaar.cc/workflow/newhp/search-white.png"
-              onClick={search}
+              onClick={() => search(query)}
+              alt="search"
             />
           </div>
         </div>
         <ul>
-          {typeof weather.main != "undefined" ? (
+          {displayData ? (
             <div>
-              {" "}
               <li className="cityHead">
                 <p>
-                  {weather.name}, {weather.sys.country}
+                  {displayData.name}, {displayData.sys.country}
                 </p>
-                <img
-                  className="temp"
-                  src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}.png`}
-                />
               </li>
               <li>
                 Temperature{" "}
                 <span className="temp">
-                  {Math.round(weather.main.temp)}°c ({weather.weather[0].main})
+                  {Math.round(displayData.main.temp)}°C ({displayData.weather[0].main})
                 </span>
               </li>
               <li>
                 Humidity{" "}
                 <span className="temp">
-                  {Math.round(weather.main.humidity)}%
+                  {Math.round(displayData.main.humidity)}%
                 </span>
               </li>
               <li>
                 Visibility{" "}
                 <span className="temp">
-                  {Math.round(weather.visibility)} mi
+                  {Math.round(displayData.visibility / 1000)} mi
                 </span>
               </li>
               <li>
                 Wind Speed{" "}
                 <span className="temp">
-                  {Math.round(weather.wind.speed)} Km/h
+                  {Math.round(displayData.wind.speed)} Km/h
                 </span>
               </li>
             </div>
           ) : (
-            <li>
+            <div>
+              <li className="cityHead">
+                <p>
+                  {props.city}, {props.country}
+                </p>
+              </li>
+              <li>
+                Temperature{" "}
+                <span className="temp">
+                  {props.temperature}°C ({props.weather})
+                </span>
+              </li>
+              <li>
+                Humidity{" "}
+                <span className="temp">
+                  {props.humidity}%
+                </span>
+              </li>
+              <li>
+                Visibility{" "}
+                <span className="temp">
+                  {props.visibility} mi
+                </span>
+              </li>
+              <li>
+                Wind Speed{" "}
+                <span className="temp">
+                  {props.windSpeed} Km/h
+                </span>
+              </li>
+            </div>
+          )}
+          {error.message && (
+            <li style={{ color: "red" }}>
               {error.query} {error.message}
             </li>
           )}
@@ -119,4 +146,5 @@ function Forcast(props) {
     </div>
   );
 }
+
 export default Forcast;

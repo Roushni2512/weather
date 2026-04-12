@@ -1,6 +1,7 @@
 {
   "name": "weather",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "description": "A real-time weather application with location detection and city search",
   "private": true,
   "dependencies": {
     "@testing-library/jest-dom": "^4.2.4",

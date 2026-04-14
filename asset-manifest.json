@@ -1,0 +1,24 @@
+{
+  "files": {
+    "main.css": "/weather/static/css/main.fd5d0806.chunk.css",
+    "main.js": "/weather/static/js/main.add9f8d2.chunk.js",
+    "main.js.map": "/weather/static/js/main.add9f8d2.chunk.js.map",
+    "runtime-main.js": "/weather/static/js/runtime-main.b405a412.js",
+    "runtime-main.js.map": "/weather/static/js/runtime-main.b405a412.js.map",
+    "static/js/2.0c0e78a9.chunk.js": "/weather/static/js/2.0c0e78a9.chunk.js",
+    "static/js/2.0c0e78a9.chunk.js.map": "/weather/static/js/2.0c0e78a9.chunk.js.map",
+    "index.html": "/weather/index.html",
+    "precache-manifest.f36439c6a8540993e13739974630c2a2.js": "/weather/precache-manifest.f36439c6a8540993e13739974630c2a2.js",
+    "service-worker.js": "/weather/service-worker.js",
+    "static/css/main.fd5d0806.chunk.css.map": "/weather/static/css/main.fd5d0806.chunk.css.map",
+    "static/js/2.0c0e78a9.chunk.js.LICENSE.txt": "/weather/static/js/2.0c0e78a9.chunk.js.LICENSE.txt",
+    "static/media/WeatherIcons.gif": "/weather/static/media/WeatherIcons.0a218296.gif",
+    "static/media/App.css": "/weather/static/media/city.e1698332.jpg"
+  },
+  "entrypoints": [
+    "static/js/runtime-main.b405a412.js",
+    "static/js/2.0c0e78a9.chunk.js",
+    "static/css/main.fd5d0806.chunk.css",
+    "static/js/main.add9f8d2.chunk.js"
+  ]
+}
